@@ -1,0 +1,19 @@
+# AI configuration files
+.agents/*
+.claude/*
+.claudedoc/*
+autoctx/*
+.gemini/*
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+
+# log and cache files
+.ai_docs/*
+__pycache__/*
+
+# .env file
+.env
+
+# OS created files
+.DS_Store
