@@ -2,7 +2,7 @@
 
 # Universal AI Harness
 
-A centralized, cross-compatible AI developer harness designed to unify behavior across multiple LLM CLI tools and editors (Cursor, Claude Code, Gemini CLI, Aider, etc.). 
+A centralized, cross-compatible AI developer harness designed to unify behavior across multiple Agent CLI tools (Claude Code, Gemini CLI, Codex CLI, etc.). 
 
 This repository implements **Andrej Karpathy's 4 core guidelines** for reducing common LLM coding mistakes, ensuring all your AI assistants operate from a Single Source of Truth (SSOT).
 
@@ -14,22 +14,25 @@ This repository implements **Andrej Karpathy's 4 core guidelines** for reducing 
 
 ## Directory Architecture
 
-Each AI tool has its own configuration directory (e.g., `.cursor`, `.gemini`), but instead of duplicating the same rules in each, this harness uses a core `.ai_harness/` directory. Symbolic links (symlinks) are used to map each tool's configuration to this central source of truth.
+Each AI tool has its own configuration directory (e.g., `.agents`, `.claude`, `.gemini`), but instead of duplicating the same rules in each, this harness uses a core `.ai_harness/` directory. Symbolic links (symlinks) are used to map each tool's configuration to this central source of truth.
 
 ```directory
 .universal-harness/
-├── .ai_harness/                 # 🌟 Core directory shared by all AI agents
-│   └── CONSTITUTION.md          # Common principles (Guidelines)
-├── EXAMPLES.md                  # Reference document for anti-patterns and solutions
-├── README.md                    # English documentation
-├── README.kr.md                 # Korean documentation
-└── setup_links.sh               # Utility script to generate symlinks automatically
+├── .ai_harness/                # 🌟 Core directory shared by all AI agents
+│   └── CONSTITUTION.md         # Common principles (Guidelines)
+├── .ai_docs/                   # Documentation for AI context
+├── EXAMPLES.md                 # English Reference document for anti-patterns
+├── EXAMPLES.kr.md              # Korean Reference document for anti-patterns
+├── README.md                   # English documentation
+├── README.kr.md                # Korean documentation
+├── setup_links.sh              # Setup script for Linux/Mac (Bash)
+└── setup_links.ps1             # Setup script for Windows (PowerShell)
 ```
 
 ## Installation & Setup
-
-1. Copy the `.ai_harness` directory and `setup_links.sh` into your project root.
-2. Run `bash setup_links.sh` to generate the necessary symlinks for your favorite AI tools.
+**For Linux / macOS 🐧🍎**
+1. Open your terminal or IDE in the project root.
+2. Grant execution permission and run the script:
 
 ```bash
 chmod +x setup_links.sh
@@ -42,12 +45,27 @@ chmod +x setup_links.sh
 export $(grep -v '^#' .env | xargs)
 ```
 
+**For Windows 🪟**
+1. Open PowerShell as **Administrator** (or enable **Developer Mode** in Windows Settings).
+    - Windows Settings > System > Advanced - Developer Section
+2. Run the script:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+.\setup_links.ps1
+```
+
+3. (Optional) Set your API keys to `.env`, then register them as environment variables using the command below.
+
+```powershell
+Get-Content .env | Where-Object { $_ -and -not $_.StartsWith("#") } | ForEach-Object { $name, $value = $_.Split('=', 2); [System.Environment]::SetEnvironmentVariable($name, $value, "Process") }
+```
+
 4. Enjoy consistent behavior across your AI agents. 🤗
 
-### What the script does:
+## Key Features of Symlinks
+- Codex: Maps Links `AGENTS.md` to `CONSTITUTION.md` and maps `.agents/`.
+- Claude Code: Links `CLAUDE.md` to `CONSTITUTION.md` and maps `.claude/`, `.claudedoc/`.
+- Gemini CLI: Links `GEMINI.md` to `CONSTITUTION.md` and maps `.gemini/`.
 
-- Cursor: Maps `.cursor/rules/` to `.ai_harness/rules/`
-- Claude Code: Symlinks `CLAUDE.md` to `.ai_harness/CONSTITUTION.md`, `.claude/` to `.ai_harness/` and `.claudedoc` to `.ai_docs`.
-- Gemini CLI: Symlinks `GEMINI.md` to `.ai_harness/CONSTITUTION.md` and `.gemini/` to `.ai_harness/`
-
-*Note: To optimize token usage and improve processing speed, the core instruction files read by the AI (inside `.ai_harness/` and `EXAMPLES.md`) are all written in English. It is recommended to write future files in English as well.*
+*Note: To optimize token usage and improve processing speed, the core instruction files read by the AI (inside `.ai_harness/`) are all written in English. It is recommended to write future files in English as well.*

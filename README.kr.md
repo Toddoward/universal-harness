@@ -14,29 +14,25 @@
 
 ## 디렉토리 아키텍처
 
-각 AI 도구마다 설정 파일을 중복으로 만드는 대신(e.g., `.cursor`, `.gemini`), 이 하네스는 핵심이 되는 `.ai_harness/` 디렉토리를 사용합니다. 그리고 심볼릭 링크(Symlink)를 통해 각 에이전트의 규격에 맞게 매핑합니다.
+각 AI 도구마다 설정 파일을 중복으로 만드는 대신(e.g., `.agents/`, `.claude/`, `.gemini/`), 이 하네스는 핵심이 되는 `.ai_harness/` 디렉토리를 사용합니다. 그리고 심볼릭 링크(Symlink)를 통해 각 에이전트의 규격에 맞게 매핑합니다.
 
 ```directory
 .universal-harness/
-├── .ai_docs/                    # 각 AI 도구의 문서 디렉토리
-├── .ai_harness/                 # 🌟 모든 AI가 공유하는 코어 디렉토리
-│   ├── CONSTITUTION.md          # 공통 원칙 (가이드라인)
-│   ├── commands/
-│   ├── rules/                   # Cursor 호환 룰셋
-│   │   └── karpathy-guidelines.mdc
-│   ├── skills/                  # CLI 도구 호환 스킬셋
-│   ├── specs/
-│   └── steering/
-├── EXAMPLES.md                  # 안티패턴 및 해결책 예시 참조 문서
-├── README.md                    # 영문 문서
-├── README.kr.md                 # 국문 문서
-└── setup_links.sh               # 심볼릭 링크 자동 생성 유틸리티
+├── .ai_harness/                # 🌟 모든 AI 에이전트가 공유하는 핵심 디렉토리
+│   └── CONSTITUTION.md         # 공통 원칙 (가이드라인)
+├── .ai_docs/                   # AI 컨텍스트용 문서 저장소
+├── EXAMPLES.md                 # 안티패턴 해결을 위한 영어 참조 문서
+├── EXAMPLES.kr.md              # 안티패턴 해결을 위한 한국어 참조 문서
+├── README.md                   # 영어 문서
+├── README.kr.md                # 한국어 문서
+├── setup_links.sh              # Linux/Mac용 설치 스크립트 (Bash)
+└── setup_links.ps1             # Windows용 설치 스크립트 (PowerShell)
 ```
 
 ## 설치 및 설정 방법
-
-1. 프로젝트 루트에 `.ai_harness/` 디렉토리와 `setup_links.sh` 파일을 복사합니다.
-2. 설정 스크립트 `bash setup_links.sh`를 실행하여 사용 중인 AI 도구에 맞는 심볼릭 링크를 생성합니다.
+**Linux / macOS 사용자 🐧🍎**
+1. 프로젝트 루트에서 터미널을 엽니다.
+2. 실행 권한을 부여하고 스크립트를 실행합니다:
 
 ```bash
 chmod +x setup_links.sh
@@ -49,14 +45,27 @@ chmod +x setup_links.sh
 export $(grep -v '^#' .env | xargs)
 ```
 
+**Windows 사용자 🪟**
+1. PowerShell을 관리자 권한으로 실행하거나, 설정에서 개발자 모드를 활성화하세요.
+2. 스크립트를 실행합니다:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
+.\setup_links.ps1
+```
+
+3. (선택 사항) `.env`에 API 키를 설정하고 아래의 명령어로 API 키를 환경 변수로 등록합니다.
+
+```powershell
+Get-Content .env | Where-Object { $_ -and -not $_.StartsWith("#") } | ForEach-Object { $name, $value = $_.Split('=', 2); [System.Environment]::SetEnvironmentVariable($name, $value, "Process") }
+```
+
 4. 이제 모든 AI 에이전트들을 통해 일관된 개발을 즐길 수 있습니다. 🤗
 
-### 스크립트 실행 시 연결되는 구조:
+### 심볼릭 링크의 주요 기능:
 
-- Cursor: `.cursor/rules/` 폴더가 `.ai_harness/rules/`로 연결됩니다.
+- Codex: `AGENTS.md`를 `CONSTITUTION.md`로 연결합니다. 그리고 `.agents/`디렉토리를 연결합니다.
+- Claude Code: `CLAUDE.md`를 `CONSTITUTION.md`로 연결합니다. 그리고 `.claude/`와 `.claudedoc/`디렉토리를 연결합니다.
+- Gemini CLI: `GEMINI.md`를 `CONSTITUTION.md`로 연결합니다. 그리고 `.gemini/`디렉토리를 연결합니다.
 
-- Claude Code: 루트의 `CLAUDE.md`가 `.ai_harness/CONSTITUTION.md`로 연결되며 `.claude/`가 `.ai_harness/`와 연결하게 됩니다. 또한 `.claudedoc/`은 `.ai_docs/`와 연결됩니다.
-
-- Gemini CLI: 루트의 `GEMINI.md`가 `.ai_harness/CONSTITUTION.md`로 연결되며, `.gemini/`가 `.ai_harness/`와 연결됩니다.
-
-*참고: 토큰 사용량 최적화 및 처리 속도 향상을 위해 실제 AI가 읽는 핵심 지시문 파일(`.ai_harness/` 내부 파일 및 `EXAMPLES.md`)은 모두 영어로 작성되어 있으며 이후 작성할 파일들은 영어로 작성하는 것을 권장합니다.*
+*참고: 토큰 사용량 최적화 및 처리 속도 향상을 위해 실제 AI가 읽는 핵심 지시문 파일(`.ai_harness/` 내부 파일)은 모두 영어로 작성되어 있으며 이후 작성할 파일들은 영어로 작성하는 것을 권장합니다.*
